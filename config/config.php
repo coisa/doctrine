@@ -2,6 +2,10 @@
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
+use CoiSA\Doctrine\Common\ConfigProvider as CommonConfigProvider;
+use CoiSA\Doctrine\DBAL\ConfigProvider as DbalConfigProvider;
+use CoiSA\Doctrine\DBAL\Migrations\ConfigProvider as MigrationsConfigProvider;
+use CoiSA\Doctrine\PDO\ConfigProvider as PdoConfigProvider;
 use Zend\ConfigAggregator\ConfigAggregator;
 use Zend\ConfigAggregator\PhpFileProvider;
 
@@ -9,13 +13,13 @@ $aggregator = new ConfigAggregator(
     [
         new PhpFileProvider('config/autoload/{{,*.}global,{,*.}local}.php'),
         # PDO
-        CoiSA\Doctrine\Doctrine\PDO\ConfigProvider::class,
+        PdoConfigProvider::class,
         # EventManager
-        CoiSA\Doctrine\Doctrine\Common\ConfigProvider::class,
+        CommonConfigProvider::class,
         # DBAL
-        CoiSA\Doctrine\Doctrine\DBAL\ConfigProvider::class,
+        DbalConfigProvider::class,
         # DBAL Migrations
-        CoiSA\Doctrine\Doctrine\DBAL\Migrations\ConfigProvider::class,
+        MigrationsConfigProvider::class,
     ]
 );
 
