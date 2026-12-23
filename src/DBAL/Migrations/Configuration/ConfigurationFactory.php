@@ -13,7 +13,7 @@ declare(strict_types=1);
 namespace CoiSA\Doctrine\DBAL\Migrations\Configuration;
 
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Migrations\Configuration\AbstractFileConfiguration;
+use Doctrine\DBAL\Migrations\Configuration\ArrayConfiguration;
 use Doctrine\DBAL\Migrations\Configuration\Configuration;
 use Doctrine\DBAL\Migrations\Finder\MigrationFinderInterface;
 use Doctrine\DBAL\Migrations\OutputWriter;
@@ -32,7 +32,7 @@ final class ConfigurationFactory
      *
      * @throws \Doctrine\DBAL\Migrations\MigrationException
      *
-     * @return AbstractFileConfiguration
+     * @return Configuration
      */
     public function __invoke(ContainerInterface $container): Configuration
     {
@@ -47,14 +47,19 @@ final class ConfigurationFactory
         if (\is_array($config)
             && \array_key_exists(Configuration::class, $config)
         ) {
-            $configuration = new AbstractFileConfiguration(
+            $configuration = new class(
                 $connection,
                 $outputWriter,
                 $migrationFinder,
                 $queryWriter
-            );
+            ) extends ArrayConfiguration {
+                public function configure(array $config): void
+                {
+                    $this->setConfiguration($config);
+                }
+            };
 
-            $configuration->setConfiguration($config[Configuration::class]);
+            $configuration->configure($config[Configuration::class]);
 
             return $configuration;
         }
